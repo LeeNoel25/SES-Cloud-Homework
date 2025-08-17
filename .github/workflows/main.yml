@@ -1,0 +1,101 @@
+name: Static Site CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+# Linting using ESLint and Prettier
+  linters:
+    name: Run ESLint and Prettier
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install ESLint and Prettier deps
+        run: |
+          npm init -y
+          npm install -D eslint @eslint/js globals prettier
+      - name: Run ESLint on js
+        run: npx eslint js --ext .js --max-warnings=0
+      - name: Prettier check (HTML/CSS/JS)
+        run: npx prettier --check "**/*.{html,css,js}"
+          
+  # Automated e2e testing using Playwright
+  tests_e2e:
+      name: Run end-to-end tests
+      runs-on: ubuntu-latest
+      timeout-minutes: 20
+      steps:
+        - uses: actions/checkout@v4
+        - uses: actions/setup-node@v4
+          with:
+            node-version: 20
+        - name: Cache Playwright browsers
+          uses: actions/cache@v4
+          with:
+            path: ~/.cache/ms-playwright
+            key: ${{ runner.os }}-playwright
+        - name: Setup Playwright project
+          run: |
+            npm init -y
+            npm install -D @playwright/test
+            npx playwright install --with-deps
+        - name: Serve static site for tests
+          run: |
+            npx serve . -l 8080 &
+            npx wait-on http://localhost:8080 --timeout 30000
+        - name: Run Playwright tests
+          run: npx playwright test
+        - name: Upload Playwright report (on fail)
+          if: failure()
+          uses: actions/upload-artifact@v4
+          with:
+            name: playwright-report
+            path: |
+              playwright-report/**
+              test-results/**
+            if-no-files-found: ignore
+
+  # Security testing using Snyk
+  security:
+    needs: [linters, tests_e2e]
+    name: Snyk scanning
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Snyk CLI
+        uses: snyk/actions/setup@0.4.0
+      - name: Snyk Code scan
+        run: snyk code test --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+  # Performance benchmarking using Lighthouse
+  lighthouse:
+    needs: [linters, tests_e2e]
+    name: Lighthouse CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run Lighthouse on CF URL
+        run: npx @lhci/cli autorun --collect.url="https://dexl9vptm88jq.cloudfront.net/" --collect.numberOfRuns=3 --upload.target=temporary-public-storage
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: |
+            .lighthouseci/*.html
+            .lighthouseci/*.json
+          if-no-files-found: ignore
