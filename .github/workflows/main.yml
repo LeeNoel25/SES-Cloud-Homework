@@ -64,7 +64,7 @@ jobs:
 
   # Security testing using Snyk
   security:
-    needs: [linters, tests_e2e]
+    # needs: [linters, tests_e2e]
     name: Snyk scanning
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -79,7 +79,7 @@ jobs:
 
   # Performance benchmarking using Lighthouse
   lighthouse:
-    needs: [linters, tests_e2e]
+    # needs: [linters, tests_e2e]
     name: Lighthouse CI
     runs-on: ubuntu-latest
     timeout-minutes: 15
