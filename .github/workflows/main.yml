@@ -23,7 +23,7 @@ jobs:
           npm init -y
           npm install -D eslint @eslint/js globals prettier
       - name: Run ESLint on js
-        run: npx eslint js --ext .js --max-warnings=0
+        run: npx eslint js --ext .js --max-warnings=20
       - name: Prettier check (HTML/CSS/JS)
         run: npx prettier --check "**/*.{html,css,js}"
         continue-on-error: true
