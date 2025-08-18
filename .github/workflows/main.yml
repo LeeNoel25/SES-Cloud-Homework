@@ -23,9 +23,9 @@ jobs:
           npm init -y
           npm install -D eslint @eslint/js globals prettier
       - name: Run ESLint on js
-        run: npx eslint js --ext .js --max-warnings=20
+        run: npx eslint "**/*.{js,html}" --max-warnings=20
       - name: Prettier check (HTML/CSS/JS)
-        run: npx prettier --check "**/*.{html,css,js}"
+        run: npx prettier --check "**/*.{html,css,js,html}"
         continue-on-error: true
           
   # Automated e2e testing using Playwright
