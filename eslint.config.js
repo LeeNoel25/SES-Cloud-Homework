@@ -31,7 +31,6 @@ module.exports = [
       "prefer-const": "error",
       eqeqeq: "error",
       "no-eval": "error",
-      quotes: ["error", "double"],
       semi: ["error", "always"],
       "no-console": "warn",
       "no-debugger": "error",
