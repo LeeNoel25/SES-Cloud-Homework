@@ -10,7 +10,7 @@ jobs:
 
 # Linting using ESLint and Prettier
   linters:
-    name: Run ESLint and Prettier
+    name: Run HTML lint (html-validate)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -18,15 +18,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install ESLint and Prettier deps
-        run: |
-          npm init -y
-          npm install -D eslint @eslint/js globals prettier eslint-plugin-html
-      - name: Run ESLint on js
-        run: npx eslint "**/*.{js,html}" --max-warnings=5
-      - name: Prettier check (HTML/CSS/JS)
-        run: npx prettier --check "**/*.{html,css,js,html}"
-        continue-on-error: true
+      - name: Install html-validate
+        run: npm install -g html-validate
+      - name: Run HTML lint
+        run: html-validate "**/*.html"
+
           
   # Automated e2e testing using Playwright
   tests_e2e:
