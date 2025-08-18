@@ -21,9 +21,9 @@ jobs:
       - name: Install ESLint and Prettier deps
         run: |
           npm init -y
-          npm install -D eslint @eslint/js globals prettier
+          npm install -D eslint @eslint/js globals prettier eslint-plugin-html
       - name: Run ESLint on js
-        run: npx eslint "**/*.{js,html}" --max-warnings=20
+        run: npx eslint "**/*.{js,html}" --max-warnings=5
       - name: Prettier check (HTML/CSS/JS)
         run: npx prettier --check "**/*.{html,css,js,html}"
         continue-on-error: true
