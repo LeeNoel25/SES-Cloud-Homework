@@ -12,8 +12,9 @@ module.exports = [
       "coverage/**",
       "reports/**",
       ".github/**",
-      "js/bootstrap.js",
-      "js/jquery-3.4.1.min.js",
+      "**/*.min.js",
+      "js/bootstrap*.js",
+      "js/jquery*.js",
     ],
   },
   {
