@@ -7,7 +7,6 @@ module.exports = [
     ignores: [
       "node_modules/**",
       "vendor/**",
-      "**/*.min.js",
       "dist/**",
       "build/**",
       "coverage/**",
