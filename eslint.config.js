@@ -28,11 +28,10 @@ module.exports = [
     ...js.configs.recommended,
     rules: {
       "no-unused-vars": ["warn", { args: "none", varsIgnorePattern: "^_" }],
-      "no-var": "error",
       "prefer-const": "error",
       eqeqeq: "error",
       "no-eval": "error",
-      quotes: ["error", "single"],
+      quotes: ["error", "double"],
       semi: ["error", "always"],
       "no-console": "warn",
       "no-debugger": "error",
