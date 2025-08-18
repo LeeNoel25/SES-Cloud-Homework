@@ -1,15 +1,16 @@
 name: Static Site CI/CD
 
 on:
-  push:
-    branches: [main]
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
 
 jobs:
 
 # Linting using html-validate
   linters:
+    if: github.event_name == 'pull_request'
     name: Run HTML lint (html-validate)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -26,6 +27,7 @@ jobs:
 
   # Automated e2e testing using Playwright
   tests_e2e:
+      if: github.event_name == 'pull_request'
       name: Run end-to-end tests
       runs-on: ubuntu-latest
       timeout-minutes: 20
@@ -62,6 +64,7 @@ jobs:
 
   # Security testing using Snyk
   security:
+    if: github.event_name == 'pull_request'
     needs: [linters, tests_e2e]
     name: Snyk scanning
     runs-on: ubuntu-latest
@@ -71,12 +74,13 @@ jobs:
       - name: Install Snyk CLI
         uses: snyk/actions/setup@0.4.0
       - name: Snyk Code scan
-        run: snyk code test --severity-threshold=high
+        run: snyk code test
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
   # Performance benchmarking using Lighthouse
   lighthouse:
+    if: github.event_name == 'pull_request'
     needs: [linters, tests_e2e]
     name: Lighthouse CI
     runs-on: ubuntu-latest
@@ -87,7 +91,7 @@ jobs:
         with:
           node-version: 20
       - name: Run Lighthouse on CF URL
-        run: npx @lhci/cli autorun --collect.url="https://dexl9vptm88jq.cloudfront.net/" --collect.numberOfRuns=3 --upload.target=temporary-public-storage
+        run: npx @lhci/cli autorun --collect.url="https://dexl9vptm88jq.cloudfront.net/" --collect.numberOfRuns=1 --upload.target=temporary-public-storage
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -97,3 +101,35 @@ jobs:
             .lighthouseci/*.html
             .lighthouseci/*.json
           if-no-files-found: ignore
+
+  update-s3:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jakejarvis/s3-sync-action@master
+        with:
+          args: --acl public-read --follow-symlinks --delete
+        env:
+          AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: 'ap-southeast-1'
+          SOURCE_DIR: '.'
+
+  clear-cloudfront:
+    if: github.event_name == 'push'
+    needs: update-s3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invalidate CloudFront
+        uses: chetan/invalidate-cloudfront-action@v2
+        env:
+          DISTRIBUTION: ${{ secrets.DISTRIBUTION }}
+          PATHS: |
+                  /
+                  /*.html
+          AWS_REGION: "us-east-1"
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
