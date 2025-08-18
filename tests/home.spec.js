@@ -2,7 +2,7 @@
 const { test, expect } = require("@playwright/test");
 
 test("homepage loads and shows header", async ({ page }) => {
-  await page.goto("/"); // uses baseURL from playwright.config.js
+  await page.goto("/");
   await expect(page).toHaveTitle(/Drool/i);
   await expect(page.locator(".header_section")).toBeVisible();
 });
