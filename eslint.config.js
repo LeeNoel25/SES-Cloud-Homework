@@ -1,6 +1,7 @@
 // eslint.config.js
 const js = require("@eslint/js");
 const globals = require("globals");
+const html = require("eslint-plugin-html");
 
 module.exports = [
   {
@@ -16,6 +17,11 @@ module.exports = [
       "js/bootstrap*.js",
       "js/jquery*.js",
     ],
+  },
+  {
+    files: ["**/*.html"],
+    plugins: { html },
+    processor: "html/html",
   },
   {
     files: ["js/**/*.js"],
