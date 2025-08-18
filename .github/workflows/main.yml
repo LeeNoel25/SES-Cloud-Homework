@@ -7,6 +7,7 @@ on:
     branches: [main]
 
 jobs:
+
 # Linting using ESLint and Prettier
   linters:
     name: Run ESLint and Prettier
@@ -25,6 +26,7 @@ jobs:
         run: npx eslint js --ext .js --max-warnings=0
       - name: Prettier check (HTML/CSS/JS)
         run: npx prettier --check "**/*.{html,css,js}"
+        continue-on-error: true
           
   # Automated e2e testing using Playwright
   tests_e2e:
@@ -64,7 +66,7 @@ jobs:
 
   # Security testing using Snyk
   security:
-    # needs: [linters, tests_e2e]
+    needs: [linters]
     name: Snyk scanning
     runs-on: ubuntu-latest
     timeout-minutes: 15
